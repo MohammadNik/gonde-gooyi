@@ -74,11 +74,13 @@ input[type=text]:focus{background:#fffbe6}
 .rules .num{display:inline-flex;width:36px;height:36px;background:#ffd400;border:3px solid #111;border-radius:10px;align-items:center;justify-content:center;font-weight:900;margin-left:8px;vertical-align:middle}
 .rules .gold{color:#c0392b}
 .hidden{display:none!important}
+.soundbtn{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:48px;height:48px;border:3px solid #111;border-radius:50%;background:#ffd400;box-shadow:3px 3px 0 #111;font-size:22px;cursor:pointer;line-height:1}
+.soundbtn:active{transform:translateY(-50%) translate(2px,2px);box-shadow:1px 1px 0 #111}
 footer{text-align:center;color:#8a8574;font-size:13px;font-weight:700;margin-top:26px;line-height:1.9}
 </style>
 </head>
 <body>
-<header><h1>گنده‌گویی (ادعا)</h1><div class="sub">کی بیشتر بلده؟ ادعا کن و ثابت کن!</div></header>
+<header><button class="soundbtn" id="soundBtn" type="button" aria-label="صدا">🔊</button><h1>گنده‌گویی (ادعا)</h1><div class="sub">کی بیشتر بلده؟ ادعا کن و ثابت کن!</div></header>
 <div class="wrap">
 
 <!-- تنظیمات -->
@@ -205,18 +207,251 @@ function show(name){
   screens.forEach(s => $("scr-"+s).classList.toggle("hidden", s!==name));
   window.scrollTo(0,0);
 }
-let audioCtx = null;
-function beep(freq, dur, delay){
+/* ===== موتور صدا: همه‌چیز با Web Audio ساخته می‌شود، بدون فایل خارجی ===== */
+let audioCtx = null, masterGain = null, soundOn = true;
+function ensureAudio(){
   try{
-    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
-    const t = audioCtx.currentTime + (delay||0);
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.frequency.value = freq; o.type = "sine";
-    g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t+dur);
-    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+dur);
+    if (!audioCtx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      const comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.ratio.value = 8;
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = soundOn ? 0.9 : 0;
+      masterGain.connect(comp); comp.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+document.addEventListener("pointerdown", ensureAudio, {passive:true});
+
+function tone(freq, dur, opts){
+  const ctx = ensureAudio(); if (!ctx) return;
+  opts = opts || {};
+  try{
+    const t = ctx.currentTime + (opts.delay || 0);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = opts.type || "sine";
+    o.frequency.setValueAtTime(freq, t);
+    if (opts.slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, opts.slideTo), t + dur);
+    const vol = opts.vol != null ? opts.vol : 0.25;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + (opts.attack || 0.008));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(masterGain);
+    o.start(t); o.stop(t + dur + 0.05);
   }catch(e){}
 }
-const click = () => beep(660,.07,0);
+function noiseBurst(dur, opts){
+  const ctx = ensureAudio(); if (!ctx) return;
+  opts = opts || {};
+  try{
+    const t = ctx.currentTime + (opts.delay || 0);
+    const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const f = ctx.createBiquadFilter();
+    f.type = opts.filter || "bandpass"; f.Q.value = opts.q || 0.9;
+    f.frequency.setValueAtTime(opts.from || 400, t);
+    f.frequency.exponentialRampToValueAtTime(opts.to || 2400, t + dur);
+    const g = ctx.createGain();
+    const vol = opts.vol != null ? opts.vol : 0.2;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(masterGain);
+    src.start(t); src.stop(t + dur + 0.05);
+  }catch(e){}
+}
+function thump(vol, delay){
+  tone(72, 0.22, {type:"sine", vol:vol, delay:delay || 0, slideTo:38, attack:0.004});
+  noiseBurst(0.06, {filter:"lowpass", from:300, to:120, vol:vol * 0.35, delay:delay || 0});
+}
+
+/* افکت‌های رابط کاربری */
+const click = () => { tone(660, .07, {type:"triangle", vol:.22}); tone(990, .05, {type:"sine", vol:.1, delay:.015}); };
+const popSound = () => { tone(420, .12, {type:"sine", vol:.3, slideTo:880}); };
+const selectSound = () => { popSound(); tone(880, .1, {type:"triangle", vol:.18, delay:.05}); tone(1320, .12, {type:"sine", vol:.14, delay:.1}); };
+const diffSound = key => {
+  const base = key === "hard" ? 392 : key === "med" ? 523 : 659;
+  tone(base, .14, {type:"triangle", vol:.26});
+  tone(base * 1.5, .16, {type:"triangle", vol:.2, delay:.07});
+  if (key === "hard"){ thump(.5, 0); tone(98, .35, {type:"sawtooth", vol:.12, slideTo:65}); }
+};
+const stepSound = up => tone(up ? 740 : 520, .09, {type:"triangle", vol:.22, slideTo: up ? 980 : 380});
+const swooshSound = () => noiseBurst(.28, {from:500, to:3200, vol:.14});
+const errorSound = () => { tone(185, .16, {type:"square", vol:.14}); tone(147, .22, {type:"square", vol:.14, delay:.13}); };
+const bidSound = (delta, claim) => {
+  const base = 440 + Math.min(claim, 30) * 18;
+  if (delta > 0){ tone(base, .1, {type:"triangle", vol:.26}); tone(base * 1.335, .12, {type:"triangle", vol:.2, delay:.05}); }
+  else tone(base, .12, {type:"triangle", vol:.22, slideTo:base * 0.75});
+  if (Math.abs(delta) === 5) noiseBurst(.15, {from:900, to:2600, vol:.1});
+};
+const revealSound = () => {
+  noiseBurst(.45, {from:300, to:3600, vol:.2});
+  tone(262, .3, {type:"triangle", vol:.22, delay:.12});
+  tone(392, .3, {type:"triangle", vol:.22, delay:.22});
+  tone(523, .45, {type:"triangle", vol:.26, delay:.32});
+  thump(.55, .32);
+};
+const startSting = () => {
+  noiseBurst(.6, {from:250, to:4200, vol:.26});
+  tone(110, .7, {type:"sawtooth", vol:.16, slideTo:440});
+  tone(220, .7, {type:"square", vol:.07, slideTo:880});
+  thump(.8, .45); thump(.6, .62);
+  tone(880, .35, {type:"triangle", vol:.3, delay:.55});
+  tone(1318, .5, {type:"sine", vol:.22, delay:.55});
+};
+const saidSound = (said, claim) => {
+  const ratio = claim ? said / claim : 0;
+  const base = 700 + ratio * 700;
+  tone(base, .1, {type:"triangle", vol:.3});
+  tone(base * 1.5, .12, {type:"sine", vol:.2, delay:.04});
+  if (ratio >= 0.75) tone(base * 2, .14, {type:"sine", vol:.16, delay:.09});
+};
+const successSound = () => {
+  [523, 659, 784, 1046].forEach((f, i) => {
+    tone(f, .32, {type:"triangle", vol:.3, delay:i * .11});
+    tone(f * 2, .22, {type:"sine", vol:.12, delay:i * .11});
+  });
+  noiseBurst(.5, {filter:"highpass", from:4000, to:8000, vol:.07, delay:.3});
+  thump(.5, .44);
+};
+const failSound = () => {
+  tone(233, .45, {type:"sawtooth", vol:.2, slideTo:174});
+  tone(220, .45, {type:"square", vol:.1, delay:.05, slideTo:165});
+  tone(147, .7, {type:"sawtooth", vol:.18, delay:.4, slideTo:98});
+  thump(.7, .4);
+};
+const timeoutSound = () => {
+  [0, .18, .36].forEach(d => tone(1175, .16, {type:"square", vol:.16, delay:d}));
+  failSound();
+};
+const winnerSound = () => {
+  [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => {
+    tone(f, .4, {type:"triangle", vol:.3, delay:i * .15});
+    tone(f / 2, .4, {type:"sine", vol:.16, delay:i * .15});
+  });
+  [0, .3, .6, .9].forEach(d => noiseBurst(.35, {filter:"highpass", from:5000, to:9000, vol:.06, delay:d}));
+  thump(.7, 1.05);
+};
+const tieSound = () => { tone(523, .3, {type:"triangle", vol:.24}); tone(523, .4, {type:"triangle", vol:.24, delay:.32}); };
+
+/* ===== موسیقی استرس مرحله جواب دادن =====
+   لایه‌ها: درون مینور + پالس باس + ضربان قلب + تیک‌تاک ساعت.
+   هرچه وقت کمتر می‌شود، ضربان و پالس تندتر و بلندتر می‌شوند؛
+   ۱۰ ثانیه آخر وحشتناک و ۳ ثانیه آخر آژیر. */
+let tension = null;
+function startTension(totalSec){
+  stopTension(true);
+  const ctx = ensureAudio(); if (!ctx) return;
+  try{
+    const out = ctx.createGain(); out.gain.value = 0.0001;
+    out.connect(masterGain);
+    out.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 0.8);
+    const nodes = [];
+    // درون مینور تیره (لا مینور) با فیلتر پایین‌گذر
+    const droneFilter = ctx.createBiquadFilter();
+    droneFilter.type = "lowpass"; droneFilter.frequency.value = 420; droneFilter.Q.value = 4;
+    const droneGain = ctx.createGain(); droneGain.gain.value = 0.05;
+    droneFilter.connect(droneGain); droneGain.connect(out);
+    [55, 82.41, 110, 130.81].forEach((f, i) => {
+      const o = ctx.createOscillator();
+      o.type = i < 2 ? "sawtooth" : "triangle";
+      o.frequency.value = f; o.detune.value = (i - 1.5) * 4;
+      o.connect(droneFilter); o.start(); nodes.push(o);
+    });
+    // موج آهسته روی فیلتر درون، حس بالا رفتن فشار
+    const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
+    lfo.frequency.value = 0.14; lfoGain.gain.value = 190;
+    lfo.connect(lfoGain); lfoGain.connect(droneFilter.frequency); lfo.start(); nodes.push(lfo);
+    // صدای بالا‌رونده (رایزر) در کل مدت چالش
+    const riser = ctx.createOscillator(), riserGain = ctx.createGain();
+    riser.type = "sine"; riser.frequency.setValueAtTime(220, ctx.currentTime);
+    riser.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + Math.max(5, totalSec));
+    riserGain.gain.value = 0.012;
+    riser.connect(riserGain); riserGain.connect(out); riser.start(); nodes.push(riser);
+
+    tension = {out:out, nodes:nodes, droneGain:droneGain, riserGain:riserGain,
+               total:totalSec, remain:totalSec, lastBeat:0, lastTickSec:-1, beatIdx:0,
+               timer:setInterval(tensionStep, 90)};
+    tensionStep();
+  }catch(e){ tension = null; }
+}
+function tensionStep(){
+  if (!tension) return;
+  const ctx = audioCtx; if (!ctx) return;
+  const remain = tension.remain, total = tension.total;
+  const frac = total ? remain / total : 0;              // ۱ = شروع، ۰ = پایان
+  const urgency = 1 - frac;
+  // شدت درون و رایزر با نزدیک شدن پایان
+  try{
+    tension.droneGain.gain.setTargetAtTime(0.04 + urgency * 0.075, ctx.currentTime, 0.4);
+    tension.riserGain.gain.setTargetAtTime(0.008 + urgency * urgency * 0.05, ctx.currentTime, 0.4);
+  }catch(e){}
+  // فاصله ضربان قلب: از هر ۱ ثانیه تا هر ۰٫۴ ثانیه
+  let beatGap = 1000;
+  if (remain <= 3) beatGap = 400;
+  else if (remain <= 10) beatGap = 520;
+  else if (frac <= 0.25) beatGap = 650;
+  else if (frac <= 0.5) beatGap = 800;
+  const now = performance.now();
+  if (now - tension.lastBeat >= beatGap){
+    tension.lastBeat = now;
+    const vol = 0.35 + urgency * 0.55;
+    thump(vol, 0); thump(vol * 0.65, beatGap / 1000 * 0.32);   // لوب-داپ قلب
+    // پالس باس مینور هم‌زمان با قلب
+    const notes = [110, 110, 130.81, 110, 164.81, 146.83, 130.81, 98];
+    const f = notes[tension.beatIdx % notes.length]; tension.beatIdx++;
+    tone(f, beatGap / 1000 * 0.9, {type:"triangle", vol:0.1 + urgency * 0.16, attack:0.01});
+    if (remain <= 10) tone(f * 2, beatGap / 1000 * 0.6, {type:"sawtooth", vol:0.035 + urgency * 0.04});
+  }
+  // تیک‌تاک ساعت هر ثانیه؛ نیمه دوم بلندتر، ۱۰ ثانیه آخر تند و تیز
+  const sec = Math.ceil(remain);
+  if (sec !== tension.lastTickSec && sec > 0){
+    tension.lastTickSec = sec;
+    if (sec <= 3){
+      tone(1568, .18, {type:"square", vol:.2});
+      tone(2093, .14, {type:"square", vol:.12, delay:.02});
+    } else if (sec <= 10){
+      tone(1250, .07, {type:"square", vol:.16});
+      tone(1250, .07, {type:"square", vol:.1, delay:.5});
+    } else if (frac <= 0.5){
+      tone(1050, .05, {type:"square", vol:.09});
+    } else {
+      tone(900, .04, {type:"sine", vol:.045});
+    }
+  }
+}
+function updateTension(remain){
+  if (tension) tension.remain = remain;
+}
+function stopTension(immediate){
+  if (!tension) return;
+  const t = tension; tension = null;
+  clearInterval(t.timer);
+  try{
+    const ctx = audioCtx, now = ctx.currentTime;
+    t.out.gain.cancelScheduledValues(now);
+    t.out.gain.setValueAtTime(Math.max(t.out.gain.value, 0.0001), now);
+    t.out.gain.exponentialRampToValueAtTime(0.0001, now + (immediate ? 0.05 : 0.35));
+    t.nodes.forEach(o => { try{ o.stop(now + 0.5); }catch(e){} });
+    setTimeout(() => { try{ t.out.disconnect(); }catch(e){} }, 700);
+  }catch(e){}
+}
+
+/* دکمه روشن/خاموش صدا */
+$("soundBtn").onclick = () => {
+  soundOn = !soundOn;
+  $("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+  const ctx = ensureAudio();
+  if (ctx && masterGain) masterGain.gain.setTargetAtTime(soundOn ? 0.9 : 0, ctx.currentTime, 0.03);
+  if (soundOn) selectSound();
+};
 
 // وضعیت بازی
 let S = null;
@@ -245,28 +480,28 @@ S = freshState();
 [30,60,90,120].forEach(t => {
   const b = document.createElement("button");
   b.className = "chip" + (t===60 ? " sel" : ""); b.textContent = fa(t);
-  b.onclick = () => { S.time = t; click();
+  b.onclick = () => { S.time = t; stepSound(t >= 60);
     [...$("timeChips").children].forEach(c => c.classList.remove("sel")); b.classList.add("sel"); };
   $("timeChips").appendChild(b);
 });
-$("roundsMinus").onclick = () => { S.rounds = Math.max(1, S.rounds-1); $("roundsVal").textContent = fa(S.rounds); click(); };
-$("roundsPlus").onclick  = () => { S.rounds = Math.min(30, S.rounds+1); $("roundsVal").textContent = fa(S.rounds); click(); };
-$("rulesBtn").onclick = () => { click(); show("rules"); };
-$("rulesBack").onclick = () => { click(); show("settings"); };
+$("roundsMinus").onclick = () => { const old = S.rounds; S.rounds = Math.max(1, S.rounds-1); $("roundsVal").textContent = fa(S.rounds); S.rounds === old ? errorSound() : stepSound(false); };
+$("roundsPlus").onclick  = () => { const old = S.rounds; S.rounds = Math.min(30, S.rounds+1); $("roundsVal").textContent = fa(S.rounds); S.rounds === old ? errorSound() : stepSound(true); };
+$("rulesBtn").onclick = () => { swooshSound(); show("rules"); };
+$("rulesBack").onclick = () => { selectSound(); show("settings"); };
 
 $("startBtn").onclick = () => {
   const t1 = $("team1").value.trim(), t2 = $("team2").value.trim();
   const keep = {time:S.time, rounds:S.rounds};
   S = freshState(); S.time = keep.time; S.rounds = keep.rounds;
   S.teams = [t1 || "تیم اول", t2 || "تیم دوم"];
-  click(); startRound();
+  revealSound(); startRound();
 };
 $("againBtn").onclick = () => {
   const keep = {time:S.time, rounds:S.rounds, teams:S.teams};
   S = freshState(); S.time = keep.time; S.rounds = keep.rounds; S.teams = keep.teams;
-  click(); startRound();
+  revealSound(); startRound();
 };
-$("settingsBtn").onclick = () => { click(); show("settings"); };
+$("settingsBtn").onclick = () => { swooshSound(); show("settings"); };
 
 function scoreHTML(){
   const lead = S.scores[0]===S.scores[1] ? -1 : (S.scores[0]>S.scores[1] ? 0 : 1);
@@ -294,7 +529,7 @@ function renderCats(){
     b.innerHTML = '<span class="em">'+c.emoji+'</span>' + escapeHtml(c.name) + (locked ? " 🔒" : "");
     b.disabled = locked;
     b.onclick = () => {
-      S.selCat = ci; click();
+      S.selCat = ci; selectSound();
       if (S.selDiff && S.locked[ci+"|"+S.selDiff]) S.selDiff = null;
       renderCats(); renderDiffs(); updatePickGo();
     };
@@ -309,7 +544,7 @@ function renderDiffs(){
     b.className = "diff" + (S.selDiff===d.key ? " sel" : "") + (locked ? " locked" : "");
     b.textContent = d.label + " (" + fa(d.pts) + " امتیاز)" + (locked ? " 🔒" : "");
     b.disabled = locked;
-    b.onclick = () => { S.selDiff = d.key; click(); renderDiffs(); updatePickGo(); };
+    b.onclick = () => { S.selDiff = d.key; diffSound(d.key); renderDiffs(); updatePickGo(); };
     g.appendChild(b);
   });
 }
@@ -325,7 +560,7 @@ $("pickGo").onclick = () => {
   S.usedQ[ci+"|"+dk+"|"+qi] = true;
   const diff = DIFFS.find(d => d.key===dk);
   S.cur = {cat:ci, diff:diff, question:"نام بردن " + pool[qi], bidder:S.picker, claim:0};
-  click(); renderBid(); show("bid");
+  revealSound(); renderBid(); show("bid");
 };
 
 function renderBid(){
@@ -338,7 +573,7 @@ function renderBid(){
     const b = document.createElement("button");
     b.className = "chip" + (S.cur.bidder===i ? " sel" : "");
     b.textContent = nm;
-    b.onclick = () => { S.cur.bidder = i; click(); renderBid(); };
+    b.onclick = () => { S.cur.bidder = i; popSound(); renderBid(); };
     g.appendChild(b);
   });
   $("claimVal").textContent = fa(S.cur.claim);
@@ -346,13 +581,15 @@ function renderBid(){
 }
 document.querySelectorAll(".bidbtns button").forEach(b => {
   b.onclick = () => {
+    const oldClaim = S.cur.claim;
     S.cur.claim = Math.max(0, Math.min(99, S.cur.claim + Number(b.dataset.d)));
-    click(); renderBid();
+    if (S.cur.claim === oldClaim) errorSound(); else bidSound(Number(b.dataset.d), S.cur.claim);
+    renderBid();
   };
 });
 
 $("bidGo").onclick = () => {
-  click();
+  startSting();
   S.said = 0; S.remain = S.time;
   $("playCat").textContent = DATA[S.cur.cat].emoji + " " + DATA[S.cur.cat].name;
   $("playPts").textContent = fa(S.cur.diff.pts) + " امتیاز";
@@ -365,48 +602,50 @@ $("bidGo").onclick = () => {
   clearInterval(S.timerId);
   const endAt = Date.now() + S.time*1000;
   S.timerId = setInterval(() => {
-    S.remain = Math.max(0, Math.ceil((endAt - Date.now())/1000));
+    S.remain = Math.max(0, (endAt - Date.now())/1000);
     updateTimerUI();
-    if (S.remain <= 5 && S.remain > 0) beep(880,.09,0);
+    updateTension(S.remain);
     if (S.remain <= 0){ clearInterval(S.timerId); finishRound(false, true); }
-  }, 200);
+  }, 100);
+  startTension(S.time);
 };
 function updateTimerUI(){
-  $("timerNum").textContent = fa(S.remain);
+  $("timerNum").textContent = fa(Math.ceil(S.remain));
   $("timerNum").classList.toggle("low", S.remain <= 10);
   const bar = $("timerBar");
   bar.style.width = (S.time ? (S.remain/S.time*100) : 0) + "%";
   bar.classList.toggle("low", S.remain <= 10);
 }
 $("saidBtn").onclick = () => {
-  S.said++; beep(990,.08,0);
+  S.said++; saidSound(S.said, S.cur.claim);
   $("saidCount").textContent = fa(S.said);
   if (S.said >= S.cur.claim){ clearInterval(S.timerId); finishRound(true, false); }
 };
 $("failBtn").onclick = () => { clearInterval(S.timerId); finishRound(false, false); };
 
 function finishRound(success, timeout){
+  stopTension();
   const bidder = S.cur.bidder, rival = 1-bidder, pts = S.cur.diff.pts;
   if (success){
     S.scores[bidder] += pts;
     $("resEmoji").textContent = "🎉";
     $("resTitle").textContent = "آفرین " + S.teams[bidder] + "!";
     $("resSub").innerHTML = "ادعاشون رو ثابت کردن و <b>" + fa(pts) + " امتیاز</b> گرفتن.";
-    beep(784,.15,0); beep(988,.15,.15); beep(1175,.25,.3);
+    successSound();
   } else {
     const half = Math.floor(pts/2);
     S.scores[rival] += half;
     $("resEmoji").textContent = "😅";
     $("resTitle").textContent = (timeout ? "وقت تموم شد! " : "") + S.teams[bidder] + " نتونست!";
     $("resSub").innerHTML = "فقط " + fa(S.said) + " تا از " + fa(S.cur.claim) + " تا رو گفتن.<br>نصف امتیاز یعنی <b>" + fa(half) + " امتیاز</b> دو دستی رفت به " + escapeHtml(S.teams[rival]) + "!";
-    beep(392,.2,0); beep(311,.3,.2);
+    timeout ? timeoutSound() : failSound();
   }
   $("resScores").innerHTML = scoreHTML();
   $("nextBtn").textContent = S.round >= S.rounds ? "دیدن نتیجه نهایی 🏆" : "راند بعدی";
   show("result");
 }
 $("nextBtn").onclick = () => {
-  click();
+  swooshSound();
   if (S.round >= S.rounds){ showFinal(); return; }
   S.round++; S.picker = 1 - S.picker;
   startRound();
@@ -422,7 +661,7 @@ function showFinal(){
     $("finalSub").textContent = "با " + fa(S.scores[w]) + " امتیاز در برابر " + fa(S.scores[1-w]) + " امتیاز حریف. گنده‌گوی واقعی مشخص شد!";
   }
   $("finalScores").innerHTML = scoreHTML();
-  beep(784,.15,0); beep(988,.15,.15); beep(1175,.35,.3);
+  (a === b ? tieSound : winnerSound)();
   show("final");
 }
 show("settings");
