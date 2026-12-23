@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>گنده‌گویی (ادعا)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Vazirmatn,Tahoma,Arial,sans-serif;background:#f6f0dd;color:#111;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px 40px}
+header{background:#e3ebe6;border-bottom:3px solid #111;text-align:center;padding:14px 10px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:26px;font-weight:900}
+header .sub{font-size:13px;color:#555;margin-top:2px}
+.card{background:#fff;border:3px solid #111;border-radius:20px;box-shadow:5px 5px 0 #111;padding:18px;margin-top:18px}
+label.lbl{display:block;font-weight:800;font-size:17px;margin:18px 2px 10px}
+label.lbl:first-child{margin-top:2px}
+.row{display:flex;gap:10px}
+.chip{flex:1;background:#fff;border:3px solid #111;border-radius:16px;box-shadow:4px 4px 0 #111;padding:14px 4px;font-family:inherit;font-size:20px;font-weight:800;cursor:pointer;text-align:center}
+.chip.sel{background:#ffd400}
+.chip:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #111}
+input[type=text]{width:100%;font-family:inherit;font-size:19px;font-weight:700;padding:15px;border:3px solid #111;border-radius:16px;box-shadow:4px 4px 0 #111;background:#fff;outline:none}
+input[type=text]:focus{background:#fffbe6}
+.bigbtn{display:block;width:100%;margin-top:22px;background:#ffd400;border:3px solid #111;border-radius:18px;box-shadow:5px 5px 0 #111;padding:18px;font-family:inherit;font-size:23px;font-weight:900;cursor:pointer}
+.bigbtn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #111}
+.bigbtn:disabled{background:#bdb8a8;color:#6d675a;cursor:not-allowed;box-shadow:5px 5px 0 #8a8574}
+.bigbtn.white{background:#fff}
+.bigbtn.red{background:#ff5a4e;color:#fff}
+.bigbtn.green{background:#35c759;color:#fff}
+.ghostbtn{display:block;width:100%;margin-top:14px;background:transparent;border:none;font-family:inherit;font-size:17px;font-weight:800;color:#444;cursor:pointer;text-decoration:underline}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper .val{flex:1;text-align:center;font-size:22px;font-weight:900;background:#fff;border:3px solid #111;border-radius:16px;box-shadow:4px 4px 0 #111;padding:12px}
+.stepper button{width:64px;height:58px;font-size:30px;font-weight:900;background:#fff;border:3px solid #111;border-radius:16px;box-shadow:4px 4px 0 #111;cursor:pointer;font-family:inherit}
+.stepper button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #111}
+.turncard{display:flex;align-items:center;gap:14px}
+.star{width:56px;height:56px;flex:0 0 56px;background:#ffd400;border:3px solid #111;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px}
+.turncard .t1{color:#777;font-size:15px;font-weight:700}
+.turncard .t2{font-size:26px;font-weight:900}
+.scorebar{display:flex;gap:10px;margin-top:16px}
+.scorebar .sc{flex:1;background:#fff;border:3px solid #111;border-radius:16px;box-shadow:4px 4px 0 #111;padding:10px;text-align:center}
+.scorebar .sc .nm{font-size:15px;font-weight:800;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scorebar .sc .pt{font-size:28px;font-weight:900}
+.scorebar .sc.lead{background:#ffd400}
+.roundline{text-align:center;font-weight:800;color:#555;margin-top:14px;font-size:16px}
+.catgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cat{background:#fff;border:3px solid #111;border-radius:16px;box-shadow:4px 4px 0 #111;padding:15px 8px;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;text-align:center;line-height:1.5}
+.cat .em{font-size:24px;display:block}
+.cat.sel{background:#ffd400}
+.cat.locked{opacity:.38;box-shadow:none}
+.cat:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #111}
+.diff{display:block;width:100%;margin-top:12px;background:#fff;border:3px solid #111;border-radius:16px;box-shadow:4px 4px 0 #111;padding:16px;font-family:inherit;font-size:20px;font-weight:800;cursor:pointer;text-align:center}
+.diff.sel{background:#ffd400}
+.diff.locked{opacity:.38;box-shadow:none;text-decoration:line-through}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.badge{border:3px solid #111;border-radius:14px;padding:6px 18px;font-weight:900;font-size:17px;background:#ffd400}
+.badge.dark{background:#111;color:#fff}
+.question{font-size:27px;font-weight:900;text-align:center;line-height:1.7;padding:26px 6px 10px}
+.claimnum{text-align:center;font-size:64px;font-weight:900;line-height:1.1;padding:8px 0}
+.bidbtns{display:flex;gap:10px}
+.bidbtns button{flex:1;padding:16px 0;font-size:22px;font-weight:900;background:#f1ead2;border:3px solid #111;border-radius:14px;box-shadow:3px 3px 0 #111;cursor:pointer;font-family:inherit}
+.bidbtns button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #111}
+.timer{font-size:88px;font-weight:900;text-align:center;line-height:1.1;font-variant-numeric:tabular-nums}
+.timer.low{color:#e0311d;animation:pulse .5s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+.tbar{height:18px;border:3px solid #111;border-radius:12px;background:#fff;overflow:hidden;margin:10px 0 4px}
+.tbar>div{height:100%;background:#ffd400;width:100%;transition:width .2s linear}
+.tbar>div.low{background:#ff5a4e}
+.countline{text-align:center;font-size:21px;font-weight:900;margin-top:8px}
+.result-emoji{font-size:72px;text-align:center}
+.result-title{font-size:28px;font-weight:900;text-align:center;line-height:1.6}
+.result-sub{text-align:center;font-size:18px;font-weight:700;color:#444;line-height:1.9;margin-top:6px}
+.rules h3{margin:0 0 8px;font-size:20px}
+.rules p{margin:0 0 18px;line-height:2;font-size:17px;font-weight:600}
+.rules .num{display:inline-flex;width:36px;height:36px;background:#ffd400;border:3px solid #111;border-radius:10px;align-items:center;justify-content:center;font-weight:900;margin-left:8px;vertical-align:middle}
+.rules .gold{color:#c0392b}
+.hidden{display:none!important}
+footer{text-align:center;color:#8a8574;font-size:13px;font-weight:700;margin-top:26px;line-height:1.9}
+</style>
+</head>
+<body>
+<header><h1>گنده‌گویی (ادعا)</h1><div class="sub">کی بیشتر بلده؟ ادعا کن و ثابت کن!</div></header>
+<div class="wrap">
+
+<!-- تنظیمات -->
+<section id="scr-settings">
+  <div class="card">
+    <label class="lbl">زمان هر نوبت (ثانیه):</label>
+    <div class="row" id="timeChips"></div>
+    <label class="lbl">تعداد راندهای بازی:</label>
+    <div class="stepper">
+      <button id="roundsMinus" type="button">−</button>
+      <div class="val"><span id="roundsVal">۵</span> راند</div>
+      <button id="roundsPlus" type="button">+</button>
+    </div>
+    <label class="lbl">نام تیم اول:</label>
+    <input type="text" id="team1" placeholder="تیم ۱" maxlength="24">
+    <label class="lbl">نام تیم دوم:</label>
+    <input type="text" id="team2" placeholder="تیم ۲" maxlength="24">
+    <button class="bigbtn" id="startBtn">بریم بازی 🎉</button>
+    <button class="ghostbtn" id="rulesBtn">قوانین بازی چیه؟</button>
+  </div>
+  <footer id="statsLine"></footer>
+</section>
+
+<!-- قوانین -->
+<section id="scr-rules" class="hidden">
+  <div class="card rules">
+    <h3><span class="num">۱</span>انتخاب چالش</h3>
+    <p>توی هر راند، تیمی که نوبتشه باید یه دسته‌بندی و میزان سختی رو انتخاب کنه.<br><b style="color:#c0392b">نکته مهم:</b> هر انتخابی که یک بار انجام بشه، قفل می‌شه و دیگه تو این بازی نمی‌شه سراغش رفت؛ پس استراتژی داشته باش.</p>
+    <h3><span class="num">۲</span>ادعا و مزایده</h3>
+    <p>وقتی سؤال مشخص شد، وقت ادعا کردنه. تیم‌ها به نوبت می‌گن که چند تا از جواب‌های اون سؤال رو بلدن. هر کی عدد بالاتری بگه و حریف بکشه کنار، اون تیم باید جواب‌ها رو بگه.</p>
+    <h3><span class="num">۳</span>اجرا و امتیاز</h3>
+    <p>تیمی که مزایده رو برده باید تو زمان مقرر، جواب‌ها رو پشت سر هم ردیف کنه.<br><b>اگه بتونه:</b> کل امتیاز اون سؤال رو نوش جون می‌کنه.<br><b>اگه نتونه:</b> نه‌تنها امتیازی نمی‌گیره، بلکه نصف امتیاز اون سؤال <span class="gold"><b>دو دستی تقدیم می‌شه به تیم رقیب!</b></span></p>
+    <h3><span class="num">!</span>قانون طلایی</h3>
+    <p>توی ادعا کردن حریص نباش! اگه حس می‌کنی حریفت داره لاف می‌زنه یا عدد خیلی بالایی گفته، بکش کنار و بذار تو تله‌ی ادعای خودش بیفته.</p>
+    <button class="bigbtn" id="rulesBack">متوجه شدم</button>
+  </div>
+</section>
+
+<!-- انتخاب چالش -->
+<section id="scr-pick" class="hidden">
+  <div class="roundline" id="pickRound"></div>
+  <div class="scorebar" id="pickScores"></div>
+  <div class="card turncard">
+    <div class="star">★</div>
+    <div><div class="t1">نوبت انتخاب چالش با:</div><div class="t2" id="pickTeam"></div></div>
+  </div>
+  <label class="lbl">۱. دسته‌بندی موضوعی را انتخاب کنید:</label>
+  <div class="catgrid" id="catGrid"></div>
+  <label class="lbl">۲. میزان سختی چالش را انتخاب کنید:</label>
+  <div id="diffList"></div>
+  <button class="bigbtn" id="pickGo" disabled>برو بریم</button>
+</section>
+
+<!-- ادعا و مزایده -->
+<section id="scr-bid" class="hidden">
+  <div class="roundline" id="bidRound"></div>
+  <div class="card">
+    <div class="badges"><span class="badge" id="bidCat"></span><span class="badge dark" id="bidPts"></span></div>
+    <div class="question" id="bidQuestion"></div>
+  </div>
+  <div class="card">
+    <label class="lbl" style="margin-top:2px">تیم برنده مزایده:</label>
+    <div class="row" id="bidTeams"></div>
+    <label class="lbl">مقدار ادعا:</label>
+    <div class="claimnum" id="claimVal">۰</div>
+    <div class="bidbtns">
+      <button data-d="-5">۵−</button><button data-d="-1">۱−</button>
+      <button data-d="1">۱+</button><button data-d="5">۵+</button>
+    </div>
+    <button class="bigbtn" id="bidGo" disabled>شروع چالش</button>
+  </div>
+</section>
+
+<!-- اجرا و تایمر -->
+<section id="scr-play" class="hidden">
+  <div class="card">
+    <div class="badges"><span class="badge" id="playCat"></span><span class="badge dark" id="playPts"></span></div>
+    <div class="question" id="playQuestion" style="font-size:23px"></div>
+    <div class="countline" id="playTeamLine"></div>
+    <div class="timer" id="timerNum">۶۰</div>
+    <div class="tbar"><div id="timerBar"></div></div>
+    <div class="countline">گفته‌شده: <span id="saidCount">۰</span> از <span id="claimCount">۰</span></div>
+    <button class="bigbtn green" id="saidBtn">یکی گفتم ✓</button>
+    <button class="bigbtn red" id="failBtn">نتونستیم 😖</button>
+  </div>
+</section>
+
+<!-- نتیجه راند -->
+<section id="scr-result" class="hidden">
+  <div class="card">
+    <div class="result-emoji" id="resEmoji"></div>
+    <div class="result-title" id="resTitle"></div>
+    <div class="result-sub" id="resSub"></div>
+  </div>
+  <div class="scorebar" id="resScores"></div>
+  <button class="bigbtn" id="nextBtn">راند بعدی</button>
+</section>
+
+<!-- پایان بازی -->
+<section id="scr-final" class="hidden">
+  <div class="card">
+    <div class="result-emoji">🏆</div>
+    <div class="result-title" id="finalTitle"></div>
+    <div class="result-sub" id="finalSub"></div>
+  </div>
+  <div class="scorebar" id="finalScores"></div>
+  <button class="bigbtn" id="againBtn">یه دست دیگه بازی کنیم</button>
+  <button class="bigbtn white" id="settingsBtn">تغییر تنظیمات</button>
+</section>
+
+</div>
+<script>
+"use strict";
+const DATA = [{"name": "غذا و خوراکی", "emoji": "🍔", "q": {"easy": ["غذاهای ایرانی", "میوه‌ها", "سبزیجات", "غذاهای فست‌فودی", "شیرینی‌های ایرانی", "صبحانه‌های معروف"], "med": ["خورش‌های ایرانی", "کباب‌های ایرانی", "غذاهای ایتالیایی", "غذاهای دریایی", "دسرهای معروف دنیا", "آش‌های ایرانی"], "hard": ["غذاهای محلی شمال ایران", "غذاهای محلی جنوب ایران", "ادویه‌های آشپزی", "غذاهای گیاهی معروف", "نان‌های سنتی ایران", "غذاهای معروف کشورهای آسیایی"]}}, {"name": "فیلم و سریال", "emoji": "🎬", "q": {"easy": ["فیلم‌های کارتونی معروف", "سریال‌های ایرانی", "بازیگران مرد ایرانی", "بازیگران زن ایرانی", "فیلم‌های ابرقهرمانی", "سریال‌های طنز ایرانی"], "med": ["فیلم‌های کارگردانی‌شده توسط استیون اسپیلبرگ", "فیلم‌های برنده اسکار بهترین فیلم", "سریال‌های خارجی معروف", "فیلم‌های کریستوفر نولان", "شخصیت‌های دنیای مارول", "فیلم‌های ترسناک معروف"], "hard": ["کارگردانان سینمای ایران", "فیلم‌های اصغر فرهادی", "بازیگران برنده اسکار", "سریال‌های کره‌ای معروف", "فیلم‌های علمی‌تخیلی کلاسیک", "فیلم‌هایی که در آن‌ها سفر در زمان هست"]}}, {"name": "اطلاعات عمومی", "emoji": "💡", "q": {"easy": ["رنگ‌ها", "شکل‌های هندسی", "روزهای هفته و ماه‌های سال", "وسایل مدرسه", "حیوانات اهلی", "میوه‌های تابستانی"], "med": ["پایتخت‌های کشورهای اروپایی", "واحد پول کشورهای مختلف", "اختراع‌های معروف بشر", "رودهای بزرگ دنیا", "قاره‌ها و اقیانوس‌ها", "زبان‌های پرگویشور دنیا"], "hard": ["برندگان جایزه نوبل", "عجایب هفتگانه دنیای باستان", "عناصر جدول تناوبی", "کشورهایی که پادشاه دارند", "رکوردهای گینس عجیب", "پرچم‌هایی که رنگ سبز دارند"]}}, {"name": "ماشین", "emoji": "🚗", "q": {"easy": ["برندهای ماشین", "ماشین‌های ایرانی", "رنگ‌های ماشین", "قطعات ماشین", "وسایل نقلیه", "ماشین‌های شاسی‌بلند"], "med": ["مدل‌های بنز", "مدل‌های بی‌ام‌و", "ماشین‌های اسپرت معروف", "ماشین‌های برقی", "برندهای ماشین ژاپنی", "برندهای ماشین آلمانی"], "hard": ["ماشین‌های کلاسیک معروف", "گران‌ترین ماشین‌های دنیا", "ماشین‌هایی که در فیلم‌ها معروف شدند", "برندهای ماشین ایتالیایی", "مسابقات اتومبیل‌رانی معروف", "ماشین‌های دهه شصت ایران"]}}, {"name": "شغل", "emoji": "💼", "q": {"easy": ["شغل‌های بیمارستانی", "شغل‌های مدرسه", "شغل‌های فروشگاهی", "ابزارهای نجار", "شغل‌هایی که یونیفرم دارند", "شغل‌های هنری"], "med": ["شغل‌های مرتبط با کامپیوتر", "شغل‌های خطرناک", "شغل‌های مرتبط با هواپیما", "شغل‌های ساختمانی", "شغل‌هایی که شب‌کاری دارند", "شغل‌های ورزشی"], "hard": ["شغل‌های قدیمی که دیگر نیستند", "شغل‌های مرتبط با دریا", "شغل‌هایی که با حیوانات سروکار دارند", "شغل‌های مرتبط با دادگاه و قانون", "شغل‌های مرتبط با سینما", "شغل‌هایی که نیاز به مدرک دانشگاهی دارند"]}}, {"name": "فوتبال", "emoji": "⚽", "q": {"easy": ["تیم‌های فوتبال اروپا", "بازیکنان فوتبال معروف", "تیم‌های لیگ ایران", "پست‌های بازیکنان فوتبال", "کشورهای برنده جام جهانی", "استادیوم‌های معروف"], "med": ["برندگان توپ طلا", "باشگاه‌های انگلیسی", "باشگاه‌های اسپانیایی", "دروازه‌بان‌های معروف تاریخ", "مهاجمان افسانه‌ای فوتبال", "تیم‌های ملی آمریکای جنوبی"], "hard": ["قهرمانان لیگ قهرمانان اروپا", "بازیکنانی که در جام جهانی هت‌تریک کردند", "مربیان افسانه‌ای فوتبال", "بازیکنان ایرانی لژیونر", "دربی‌های معروف فوتبال دنیا", "بازیکنانی که فقط در یک باشگاه بازی کردند"]}}, {"name": "حیوانات", "emoji": "🦁", "q": {"easy": ["حیوانات مزرعه", "پرندگان", "حیوانات جنگل", "حیوانات دریایی", "حشرات", "حیوانات خانگی"], "med": ["حیوانات گوشت‌خوار", "حیواناتی که زمستان می‌خوابند", "حیوانات صحرا", "ماهی‌های معروف", "حیواناتی که تخم می‌گذارند", "پستانداران بزرگ"], "hard": ["حیوانات در خطر انقراض", "حیواناتی که شب فعال‌اند", "سریع‌ترین حیوانات دنیا", "حیوانات بومی ایران", "پرندگان مهاجر", "حیواناتی که رنگشان را عوض می‌کنند"]}}, {"name": "جغرافیا و کشورها", "emoji": "🌍", "q": {"easy": ["کشورهای آسیا", "کشورهای اروپا", "شهرهای بزرگ دنیا", "دریاها و اقیانوس‌ها", "کشورهای همسایه ایران", "جزیره‌های معروف"], "med": ["پایتخت‌های آسیایی", "رودخانه‌های معروف دنیا", "کوه‌های بلند دنیا", "بیابان‌های بزرگ دنیا", "کشورهایی که به دریا راه ندارند", "کشورهای آفریقایی"], "hard": ["کشورهایی که دو پایتخت دارند", "کوچک‌ترین کشورهای دنیا", "کشورهایی که جزیره‌اند", "تنگه‌ها و کانال‌های معروف", "کشورهایی که زبان رسمی‌شان اسپانیایی است", "دریاچه‌های بزرگ دنیا"]}}, {"name": "تاریخ", "emoji": "🏛️", "q": {"easy": ["پادشاهان ایران باستان", "بناهای تاریخی ایران", "جنگ‌های معروف تاریخ", "شخصیت‌های تاریخی ایران", "تمدن‌های باستانی", "موزه‌های معروف دنیا"], "med": ["سلسله‌های پادشاهی ایران", "اختراع‌های قرن بیستم", "رهبران معروف تاریخ جهان", "شهرهای باستانی ایران", "جنگ جهانی دوم؛ کشورها و نبردها", "انقلاب‌های معروف تاریخ"], "hard": ["پادشاهان هخامنشی", "زنان تاثیرگذار تاریخ", "امپراتوری‌های بزرگ تاریخ", "کاوشگران و جهانگردان قدیمی", "بناهای تاریخی ثبت‌شده یونسکو در ایران", "فیلسوفان یونان باستان"]}}, {"name": "موسیقی", "emoji": "🎵", "q": {"easy": ["سازهای موسیقی", "خوانندگان ایرانی", "آهنگ‌های کودکانه", "سازهای زهی", "سبک‌های موسیقی", "خوانندگان پاپ ایران"], "med": ["خوانندگان سنتی ایران", "آهنگسازان معروف جهان", "سازهای بادی", "گروه‌های موسیقی راک معروف", "خوانندگان زن معروف دنیا", "ترانه‌های ماندگار ایرانی"], "hard": ["دستگاه‌های موسیقی ایرانی", "نوازندگان چیره‌دست ایرانی", "اپراهای معروف دنیا", "سازهای محلی ایران", "خوانندگان رپ ایرانی", "آلبوم‌های پرفروش تاریخ موسیقی"]}}, {"name": "ورزش", "emoji": "🏅", "q": {"easy": ["ورزش‌های المپیکی", "ورزش‌های توپی", "ورزش‌های رزمی", "ورزش‌های آبی", "وسایل ورزشی", "ورزشکاران ایرانی"], "med": ["قهرمانان کشتی ایران", "ورزش‌های زمستانی", "رشته‌های دوومیدانی", "ورزش‌هایی که راکت دارند", "مدال‌آوران المپیک ایران", "ورزش‌های تیمی"], "hard": ["رکوردداران المپیک", "ورزش‌های سنتی ایران", "قهرمانان وزنه‌برداری ایران", "ورزش‌هایی که اسب در آن‌ها هست", "مسابقات ورزشی معروف دنیا", "ورزشکارانی که در دو رشته مدال گرفتند"]}}, {"name": "تکنولوژی", "emoji": "📱", "q": {"easy": ["برندهای گوشی موبایل", "اپلیکیشن‌های معروف", "وسایل الکترونیکی خانه", "شبکه‌های اجتماعی", "بازی‌های موبایلی معروف", "قطعات کامپیوتر"], "med": ["شرکت‌های بزرگ فناوری دنیا", "زبان‌های برنامه‌نویسی", "سیستم‌عامل‌ها", "مرورگرهای اینترنتی", "گجت‌های هوشمند", "سایت‌های معروف دنیا"], "hard": ["بنیان‌گذاران شرکت‌های فناوری", "اختراع‌های دنیای کامپیوتر", "ربات‌های معروف فیلم‌ها و واقعیت", "فناوری‌های آینده", "کنسول‌های بازی تاریخ", "هوش مصنوعی؛ کاربردهایش"]}}, {"name": "کتاب و ادبیات", "emoji": "📚", "q": {"easy": ["شاعران ایرانی", "داستان‌های کودکانه معروف", "کتاب‌های معروف دنیا", "شخصیت‌های شاهنامه", "نویسندگان ایرانی", "قصه‌های هزار و یک شب"], "med": ["رمان‌های کلاسیک جهان", "شاعران معاصر ایران", "کتاب‌های فانتزی معروف", "نویسندگان برنده نوبل ادبیات", "مثنوی و داستان‌هایش", "کتاب‌هایی که فیلم شدند"], "hard": ["دیوان‌های شعر فارسی", "نویسندگان ادبیات روس", "شخصیت‌های رمان‌های معروف", "شاعران زن ایران", "کتاب‌های فلسفی معروف", "مترجمان معروف ایران"]}}, {"name": "بدن انسان", "emoji": "🧠", "q": {"easy": ["اعضای بدن", "استخوان‌های بدن", "حس‌های پنج‌گانه", "ویتامین‌ها", "ورزش‌های مفید برای بدن", "غذاهای سالم"], "med": ["عضلات بدن", "اندام‌های داخلی بدن", "بیماری‌های معروف", "گروه‌های خونی و ویژگی‌ها", "هورمون‌های بدن", "دندان‌ها و انواعشان"], "hard": ["استخوان‌های جمجمه و صورت", "بخش‌های مغز", "بیماری‌هایی که واکسن دارند", "رگ‌ها و شریان‌های مهم بدن", "مواد معدنی مورد نیاز بدن", "پزشکان متخصص؛ هر کدام چه می‌کنند"]}}, {"name": "طبیعت", "emoji": "🌿", "q": {"easy": ["گل‌ها", "درختان", "فصل‌ها و نشانه‌هایشان", "پدیده‌های طبیعی", "میوه‌های درختی", "گیاهان دارویی"], "med": ["جنگل‌های معروف دنیا", "آتشفشان‌های معروف", "آبشارهای معروف دنیا", "گیاهان گوشت‌خوار", "درختان میوه ایران", "پارک‌های ملی ایران"], "hard": ["گونه‌های درخت بلوط و جنگل‌های زاگرس", "بیابان‌های ایران", "تالاب‌های ایران", "قله‌های بلند ایران", "گیاهانی که در کویر می‌رویند", "پدیده‌های عجیب طبیعی دنیا"]}}, {"name": "شهرهای ایران", "emoji": "🇮🇷", "q": {"easy": ["شهرهای بزرگ ایران", "شهرهای شمالی ایران", "شهرهای جنوبی ایران", "استان‌های ایران", "شهرهای زیارتی ایران", "شهرهای کنار دریا در ایران"], "med": ["مراکز استان‌های ایران", "شهرهای تاریخی ایران", "شهرهای کردنشین ایران", "شهرهای ترک‌زبان ایران", "شهرهای کویری ایران", "شهرهایی که دانشگاه بزرگ دارند"], "hard": ["شهرهای ثبت‌شده در یونسکو ایران", "روستاهای معروف گردشگری ایران", "شهرهایی که رود از وسطشان می‌گذرد", "شهرهای مرزی ایران", "صنایع دستی معروف هر شهر", "غذای معروف هر شهر ایران"]}}, {"name": "بازی ویدیویی", "emoji": "🎮", "q": {"easy": ["بازی‌های معروف دنیا", "شخصیت‌های بازی ماریو", "کنسول‌های بازی", "بازی‌های موبایلی", "بازی‌های فوتبالی", "بازی‌های مسابقه‌ای"], "med": ["بازی‌های دنیای باز معروف", "شخصیت‌های بازی‌های جنگی", "بازی‌سازهای معروف دنیا", "بازی‌های ترسناک", "بازی‌های ایرانی", "بازی‌هایی که فیلم شدند"], "hard": ["بازی‌های نقش‌آفرینی افسانه‌ای", "باس‌های معروف بازی‌ها", "بازی‌های ایندی معروف", "رکوردهای دنیای گیم", "بازی‌هایی که آنلاین بازی می‌شوند", "شخصیت‌های زن معروف بازی‌ها"]}}, {"name": "علم", "emoji": "🔬", "q": {"easy": ["سیاره‌های منظومه شمسی", "حالت‌های ماده", "رنگ‌های رنگین‌کمان", "حیوانات و طبقه‌بندی‌شان", "واحدهای اندازه‌گیری", "ابزارهای آزمایشگاه"], "med": ["دانشمندان معروف تاریخ", "عناصر شیمیایی معروف", "نیروهای فیزیک", "بخش‌های یک سلول", "لایه‌های زمین", "انواع انرژی"], "hard": ["برندگان نوبل فیزیک", "ذرات بنیادی", "ثابت‌های مهم فیزیک", "شاخه‌های علم زیست‌شناسی", "اکتشاف‌های بزرگ علمی", "دانشمندان ایرانی تاریخ"]}}, {"name": "ضرب‌المثل", "emoji": "🗣️", "q": {"easy": ["ضرب‌المثل‌هایی که حیوان در آن‌ها هست", "ضرب‌المثل‌های درباره پول", "ضرب‌المثل‌های درباره دوست", "ضرب‌المثل‌هایی که غذا در آن‌ها هست", "ضرب‌المثل‌های درباره کار و تلاش", "ضرب‌المثل‌های خنده‌دار"], "med": ["ضرب‌المثل‌هایی که رنگ در آن‌ها هست", "ضرب‌المثل‌های درباره صبر", "ضرب‌المثل‌هایی که اعضای بدن در آن‌ها هست", "ضرب‌المثل‌های درباره دروغ و راست", "ضرب‌المثل‌هایی که عدد در آن‌ها هست", "ضرب‌المثل‌های درباره عقل و نادانی"], "hard": ["ضرب‌المثل‌های قدیمی تهرانی", "ضرب‌المثل‌هایی که از شاهنامه آمده‌اند", "ضرب‌المثل‌های درباره مهمان و میزبان", "ضرب‌المثل‌هایی که آب و آتش در آن‌ها هست", "ضرب‌المثل‌های مازندرانی و محلی", "ضرب‌المثل‌هایی که اسم شهر در آن‌ها هست"]}}, {"name": "وسایل خانه", "emoji": "🏠", "q": {"easy": ["وسایل آشپزخانه", "وسایل اتاق خواب", "وسایل حمام", "مبلمان خانه", "وسایل برقی خانه", "ابزارهای تعمیرات خانه"], "med": ["وسایل پذیرایی", "ظرف‌های آشپزخانه", "وسایل نظافت خانه", "چیزهایی که در یخچال پیدا می‌شود", "وسایل اتاق کودک", "چیزهایی که روی میز تحریر هست"], "hard": ["وسایل خانه‌های قدیمی ایران", "ابزارهای باغبانی", "وسایل خیاطی", "چیزهایی که در جعبه ابزار هست", "وسایل سفر و کمپینگ", "وسایل مهمانی و جشن"]}}, {"name": "لباس و پوشاک", "emoji": "👕", "q": {"easy": ["لباس‌های زمستانی", "لباس‌های تابستانی", "کفش‌ها و انواعشان", "لباس‌های سنتی ایران", "اکسسوری‌های پوشاک", "لباس‌های ورزشی"], "med": ["پارچه‌های معروف", "لباس‌های محلی اقوام ایران", "برندهای لباس معروف", "کلاه‌ها و انواعشان", "لباس‌هایی که برای عروسی می‌پوشند", "رنگ‌های لباس و ست کردنشان"], "hard": ["لباس‌های تاریخی ایران", "یونیفرم‌های شغلی مختلف", "پوشاک مردم کشورهای دیگر", "لباس‌های مخصوص ورزش‌های مختلف", "چیزهایی که از پشم درست می‌شوند", "مدهای عجیب تاریخ"]}}, {"name": "میوه و سبزی", "emoji": "🍎", "q": {"easy": ["میوه‌های قرمز", "میوه‌های زرد", "سبزی‌های خوراکی", "میوه‌های تابستانی", "میوه‌هایی که هسته بزرگ دارند", "سبزی‌های برگ‌دار"], "med": ["میوه‌های استوایی", "سبزی‌هایی که ریشه‌شان خورده می‌شود", "میوه‌های خشک و آجیل‌ها", "میوه‌هایی که پوستشان خورده می‌شود", "سبزی‌های مخصوص سالاد", "میوه‌های پاییزی"], "hard": ["میوه‌های عجیب دنیا", "گیاهانی که هم میوه‌اند هم سبزی", "خواص میوه‌ها", "میوه‌هایی که در ایران کشت می‌شوند", "سبزی‌های محلی شمال ایران", "میوه‌هایی که مربا می‌شوند"]}}, {"name": "نوشیدنی", "emoji": "🥤", "q": {"easy": ["نوشیدنی‌های گرم", "نوشیدنی‌های سرد", "آبمیوه‌ها", "نوشابه‌ها", "دمنوش‌های گیاهی", "نوشیدنی‌های صبحانه"], "med": ["قهوه‌ها و انواعشان", "شربت‌های سنتی ایران", "نوشیدنی‌های ورزشی", "چای‌های معروف دنیا", "نوشیدنی‌هایی که شیر دارند", "اسموتی‌ها و ترکیب‌هایشان"], "hard": ["نوشیدنی‌های سنتی کشورهای دیگر", "دمنوش‌های درمانی", "نوشیدنی‌های معروف کافه‌ها", "مواد لازم نوشیدنی‌های معروف", "نوشیدنی‌های محلی ایران", "نوشیدنی‌هایی که با یخ سرو می‌شوند"]}}, {"name": "برندها", "emoji": "🏷️", "q": {"easy": ["برندهای گوشی", "برندهای لباس ورزشی", "برندهای ماشین", "برندهای لوازم خانگی", "برندهای خوراکی معروف", "برندهای ایرانی"], "med": ["برندهای لوکس دنیا", "برندهای فست‌فود دنیا", "برندهای ساعت", "برندهای عطر و ادکلن", "برندهای کفش", "لوگوهایی که حیوان دارند"], "hard": ["برندهایی که دیگر وجود ندارند", "گران‌ترین برندهای دنیا", "برندهای قدیمی ایران", "شعارهای تبلیغاتی معروف برندها", "برندهایی که از یک کشور کوچک آمدند", "برندهای بازی و سرگرمی"]}}, {"name": "شخصیت‌های کارتونی", "emoji": "🧸", "q": {"easy": ["شخصیت‌های کارتون‌های قدیمی", "شخصیت‌های دیزنی", "کارتون‌های ایرانی", "شخصیت‌های انیمه معروف", "حیوانات کارتونی معروف", "ابرقهرمان‌های کارتونی"], "med": ["شخصیت‌های پیکسار", "بدجنس‌های معروف کارتون‌ها", "کارتون‌هایی که حیوان شخصیت اصلی است", "شخصیت‌های کارتون باب اسفنجی و دوستانش", "انیمه‌های معروف دنیا", "کارتون‌های دوران کودکی دهه شصت"], "hard": ["صداپیشه‌های معروف کارتون ایران", "کارتون‌های برنده اسکار", "شخصیت‌هایی که فقط یک جمله می‌گویند", "انیمیشن‌های استودیو جیبلی", "شخصیت‌های کارتونی که فیلم سینمایی شدند", "کارتون‌هایی که بر اساس کتاب ساخته شدند"]}}, {"name": "ابرقهرمان‌ها", "emoji": "🦸", "q": {"easy": ["ابرقهرمان‌های مارول", "ابرقهرمان‌های دی‌سی", "قدرت‌های ابرقهرمانی", "بدجنس‌های دنیای ابرقهرمان‌ها", "فیلم‌های ابرقهرمانی", "ابرقهرمان‌های زن"], "med": ["اعضای انتقام‌جویان", "اعضای لیگ عدالت", "ابرقهرمان‌هایی که پرواز می‌کنند", "هویت مخفی ابرقهرمان‌ها", "سلاح‌های ابرقهرمان‌ها", "ابرقهرمان‌های نوجوان"], "hard": ["ابرقهرمان‌هایی که قدرت‌شان از تکنولوژی است", "نبردهای معروف ابرقهرمان‌ها", "ابرقهرمان‌های دنیای کمیک ایران و جهان", "بدجنس‌هایی که بعداً خوب شدند", "ابرقهرمان‌هایی که حیوان خانگی دارند", "فیلم‌های ابرقهرمانی پرفروش تاریخ"]}}, {"name": "فضا و سیاره‌ها", "emoji": "🪐", "q": {"easy": ["سیاره‌های منظومه شمسی", "چیزهایی که در آسمان شب می‌بینیم", "فضانوردان معروف", "ماه و ویژگی‌هایش", "ستاره‌ها و صورت‌های فلکی", "وسایل سفر به فضا"], "med": ["قمرهای سیاره‌ها", "کهکشان‌ها و سحابی‌ها", "ماموریت‌های فضایی معروف", "تلسکوپ‌های معروف دنیا", "سیاره‌هایی که حلقه دارند", "پدیده‌های آسمانی"], "hard": ["دانشمندان نجوم تاریخ", "سیاه‌چاله‌ها و ویژگی‌هایشان", "سیاره‌های فراخورشیدی معروف", "صورت‌های فلکی منطقه‌البروج", "رکوردهای سفر فضایی", "نظریه‌های درباره آغاز جهان"]}}, {"name": "سینمای ایران", "emoji": "🎥", "q": {"easy": ["بازیگران سینمای ایران", "فیلم‌های طنز ایرانی", "سریال‌های تلویزیون ایران", "کارگردانان ایرانی", "فیلم‌های کودک ایرانی", "بازیگران زن سینمای ایران"], "med": ["فیلم‌های اصغر فرهادی", "فیلم‌های برنده سیمرغ جشنواره فجر", "بازیگران کمدی ایران", "سریال‌های تاریخی ایران", "فیلم‌های دهه شصت ایران", "خوانندگانی که بازیگر شدند"], "hard": ["کارگردانان موج نوی سینمای ایران", "فیلم‌های ایرانی تحسین‌شده در جهان", "بازیگران قدیمی سینمای ایران", "فیلم‌هایی که در روستا ساخته شدند", "جشنواره‌های سینمایی ایران", "دوبلورهای معروف ایران"]}}, {"name": "فوتبال ایران", "emoji": "🟢", "q": {"easy": ["تیم‌های لیگ برتر ایران", "بازیکنان پرسپولیس و استقلال", "ورزشگاه‌های ایران", "مربیان فوتبال ایران", "بازیکنان تیم ملی ایران", "شهرآوردهای ایران"], "med": ["لژیونرهای فوتبال ایران", "قهرمانان لیگ ایران در سال‌های مختلف", "دروازه‌بان‌های معروف ایران", "گلزنان برتر تاریخ لیگ ایران", "تیم‌های شهرستانی فوتبال ایران", "بازیکنان نسل طلایی تیم ملی"], "hard": ["بازی‌های ماندگار تیم ملی ایران", "بازیکنانی که در جام جهانی برای ایران گل زدند", "مربیان خارجی فوتبال ایران", "تیم‌های قدیمی فوتبال تهران", "بازیکنان ایرانی که در اروپا جام گرفتند", "رکوردهای فوتبال ایران"]}}, {"name": "سفر و گردشگری", "emoji": "✈️", "q": {"easy": ["شهرهای گردشگری ایران", "جاهای دیدنی تهران", "وسایل سفر", "کشورهای محبوب برای سفر", "سوغاتی‌های شهرهای ایران", "جاذبه‌های طبیعی ایران"], "med": ["بناهای تاریخی اصفهان و شیراز", "جزیره‌های گردشگری ایران", "موزه‌های معروف ایران", "هتل‌ها و اقامتگاه‌های معروف دنیا", "فرودگاه‌های بزرگ دنیا", "جاذبه‌های گردشگری ترکیه و دبی"], "hard": ["میراث جهانی یونسکو در ایران", "روستاهای گردشگری ایران", "جاده‌های زیبای ایران", "غارهای معروف ایران", "آبشارهای ایران", "کاروانسراهای تاریخی ایران"]}}, {"name": "مدرسه و درس", "emoji": "🎒", "q": {"easy": ["درس‌های مدرسه", "وسایل کیف مدرسه", "بازی‌های حیاط مدرسه", "شغل‌های مدرسه", "رشته‌های دانشگاهی", "کتاب‌های درسی خاطره‌انگیز"], "med": ["فرمول‌های ریاضی معروف", "آزمایش‌های علوم مدرسه", "زبان‌هایی که در مدرسه یاد می‌گیریم", "مسابقات دانش‌آموزی", "دانشگاه‌های معروف ایران", "درس‌هایی که امتحان نهایی دارند"], "hard": ["قضیه‌های معروف هندسه", "دانشمندانی که در کتاب‌های درسی آمده‌اند", "شعرهایی که در کتاب فارسی بود", "اصطلاحات درس ادبیات", "موضوعات درس تاریخ مدرسه", "آزمایش‌های شیمی مدرسه"]}}, {"name": "هنر", "emoji": "🎨", "q": {"easy": ["رنگ‌ها و ترکیبشان", "ابزارهای نقاشی", "هنرمندان نقاش معروف", "سبک‌های نقاشی", "هنرهای دستی ایران", "سازها و هنرهای نمایشی"], "med": ["نقاشان ایرانی", "خطاطی و انواع خط فارسی", "مجسمه‌های معروف دنیا", "موزه‌های هنری دنیا", "صنایع دستی ایران", "تئاتر و نمایش‌های معروف"], "hard": ["نقاشی‌های معروف تاریخ", "هنرمندان رنسانس", "مینیاتور و نگارگری ایران", "معماری‌های معروف دنیا", "عکاسان معروف تاریخ", "جنبش‌های هنری قرن بیستم"]}}, {"name": "ماشین‌های ایرانی و خیابان", "emoji": "🚙", "q": {"easy": ["ماشین‌های تولید ایران", "موتورسیکلت‌ها و انواعشان", "تابلوهای راهنمایی رانندگی", "وسایل نقلیه عمومی", "چیزهایی که در خیابان می‌بینیم", "قطعات موتور ماشین"], "med": ["ماشین‌های قدیمی خیابان‌های ایران", "تاکسی‌ها و اتوبوس‌های معروف دنیا", "جاده‌های معروف ایران", "قوانین رانندگی", "ماشین‌هایی که تاکسی شدند", "وسایل نقلیه باری"], "hard": ["تاریخ خودروسازی ایران", "ماشین‌هایی که در ایران مونتاژ شدند", "پل‌های معروف ایران", "تونل‌های معروف ایران", "ماشین‌های پلیس کشورهای مختلف", "مسیرهای ریلی و قطارهای ایران"]}}, {"name": "حیوانات و طبیعت ایران", "emoji": "🐆", "q": {"easy": ["حیوانات جنگل‌های شمال ایران", "پرندگان ایران", "ماهی‌های دریای خزر و خلیج فارس", "حیوانات کویر ایران", "گل‌ها و گیاهان ایران", "درختان معروف ایران"], "med": ["حیوانات در خطر انقراض ایران", "مناطق حفاظت‌شده ایران", "پرندگان مهاجر ایران", "حیوانات کوهستان‌های ایران", "ماهی‌های رودخانه‌های ایران", "گیاهان دارویی ایران"], "hard": ["یوزپلنگ ایرانی و زیستگاهش", "تالاب‌ها و پرندگانشان", "گونه‌های بومی ایران", "درختان کهنسال ایران", "حیواناتی که نامشان در ضرب‌المثل‌هاست", "پارک‌های ملی و حیات وحش ایران"]}}];
+const DIFFS = [
+  {key:"easy", label:"آسان", pts:20},
+  {key:"med",  label:"متوسط", pts:40},
+  {key:"hard", label:"سخت", pts:60}
+];
+const fa = n => Number(n).toLocaleString("fa-IR");
+const $ = id => document.getElementById(id);
+const screens = ["settings","rules","pick","bid","play","result","final"];
+function show(name){
+  screens.forEach(s => $("scr-"+s).classList.toggle("hidden", s!==name));
+  window.scrollTo(0,0);
+}
+let audioCtx = null;
+function beep(freq, dur, delay){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const t = audioCtx.currentTime + (delay||0);
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq; o.type = "sine";
+    g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t+dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+dur);
+  }catch(e){}
+}
+const click = () => beep(660,.07,0);
+
+// وضعیت بازی
+let S = null;
+function freshState(){
+  return {
+    time: 60, rounds: 5,
+    teams: ["تیم اول","تیم دوم"], scores: [0,0],
+    round: 1, picker: 0,
+    locked: {},        // "catIdx|diffKey" -> true
+    usedQ: {},         // "catIdx|diffKey|qIdx" -> true
+    selCat: null, selDiff: null,
+    cur: null,         // {cat, diff, question, bidder, claim}
+    timerId: null, remain: 0, said: 0
+  };
+}
+S = freshState();
+
+// آمار
+(function(){
+  let total = 0;
+  DATA.forEach(c => DIFFS.forEach(d => total += c.q[d.key].length));
+  $("statsLine").textContent = fa(DATA.length) + " دسته‌بندی • " + fa(total) + " سؤال چالشی";
+})();
+
+// تنظیمات: زمان
+[30,60,90,120].forEach(t => {
+  const b = document.createElement("button");
+  b.className = "chip" + (t===60 ? " sel" : ""); b.textContent = fa(t);
+  b.onclick = () => { S.time = t; click();
+    [...$("timeChips").children].forEach(c => c.classList.remove("sel")); b.classList.add("sel"); };
+  $("timeChips").appendChild(b);
+});
+$("roundsMinus").onclick = () => { S.rounds = Math.max(1, S.rounds-1); $("roundsVal").textContent = fa(S.rounds); click(); };
+$("roundsPlus").onclick  = () => { S.rounds = Math.min(30, S.rounds+1); $("roundsVal").textContent = fa(S.rounds); click(); };
+$("rulesBtn").onclick = () => { click(); show("rules"); };
+$("rulesBack").onclick = () => { click(); show("settings"); };
+
+$("startBtn").onclick = () => {
+  const t1 = $("team1").value.trim(), t2 = $("team2").value.trim();
+  const keep = {time:S.time, rounds:S.rounds};
+  S = freshState(); S.time = keep.time; S.rounds = keep.rounds;
+  S.teams = [t1 || "تیم اول", t2 || "تیم دوم"];
+  click(); startRound();
+};
+$("againBtn").onclick = () => {
+  const keep = {time:S.time, rounds:S.rounds, teams:S.teams};
+  S = freshState(); S.time = keep.time; S.rounds = keep.rounds; S.teams = keep.teams;
+  click(); startRound();
+};
+$("settingsBtn").onclick = () => { click(); show("settings"); };
+
+function scoreHTML(){
+  const lead = S.scores[0]===S.scores[1] ? -1 : (S.scores[0]>S.scores[1] ? 0 : 1);
+  return S.teams.map((nm,i) =>
+    '<div class="sc'+(i===lead?' lead':'')+'"><div class="nm">'+escapeHtml(nm)+'</div><div class="pt">'+fa(S.scores[i])+'</div></div>'
+  ).join("");
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function startRound(){
+  S.selCat = null; S.selDiff = null; S.cur = null;
+  $("pickRound").textContent = "راند " + fa(S.round) + " از " + fa(S.rounds);
+  $("pickScores").innerHTML = scoreHTML();
+  $("pickTeam").textContent = S.teams[S.picker];
+  renderCats(); renderDiffs(); updatePickGo();
+  show("pick");
+}
+function catFullyLocked(ci){ return DIFFS.every(d => S.locked[ci+"|"+d.key]); }
+function renderCats(){
+  const g = $("catGrid"); g.innerHTML = "";
+  DATA.forEach((c,ci) => {
+    const b = document.createElement("button");
+    const locked = catFullyLocked(ci);
+    b.className = "cat" + (S.selCat===ci ? " sel" : "") + (locked ? " locked" : "");
+    b.innerHTML = '<span class="em">'+c.emoji+'</span>' + escapeHtml(c.name) + (locked ? " 🔒" : "");
+    b.disabled = locked;
+    b.onclick = () => {
+      S.selCat = ci; click();
+      if (S.selDiff && S.locked[ci+"|"+S.selDiff]) S.selDiff = null;
+      renderCats(); renderDiffs(); updatePickGo();
+    };
+    g.appendChild(b);
+  });
+}
+function renderDiffs(){
+  const g = $("diffList"); g.innerHTML = "";
+  DIFFS.forEach(d => {
+    const locked = S.selCat!==null && !!S.locked[S.selCat+"|"+d.key];
+    const b = document.createElement("button");
+    b.className = "diff" + (S.selDiff===d.key ? " sel" : "") + (locked ? " locked" : "");
+    b.textContent = d.label + " (" + fa(d.pts) + " امتیاز)" + (locked ? " 🔒" : "");
+    b.disabled = locked;
+    b.onclick = () => { S.selDiff = d.key; click(); renderDiffs(); updatePickGo(); };
+    g.appendChild(b);
+  });
+}
+function updatePickGo(){ $("pickGo").disabled = !(S.selCat!==null && S.selDiff); }
+
+$("pickGo").onclick = () => {
+  const ci = S.selCat, dk = S.selDiff;
+  S.locked[ci+"|"+dk] = true;
+  const pool = DATA[ci].q[dk];
+  let avail = pool.map((_,i)=>i).filter(i => !S.usedQ[ci+"|"+dk+"|"+i]);
+  if (!avail.length) avail = pool.map((_,i)=>i);
+  const qi = avail[Math.floor(Math.random()*avail.length)];
+  S.usedQ[ci+"|"+dk+"|"+qi] = true;
+  const diff = DIFFS.find(d => d.key===dk);
+  S.cur = {cat:ci, diff:diff, question:"نام بردن " + pool[qi], bidder:S.picker, claim:0};
+  click(); renderBid(); show("bid");
+};
+
+function renderBid(){
+  $("bidRound").textContent = "راند " + fa(S.round) + " از " + fa(S.rounds);
+  $("bidCat").textContent = DATA[S.cur.cat].emoji + " " + DATA[S.cur.cat].name;
+  $("bidPts").textContent = fa(S.cur.diff.pts) + " امتیاز";
+  $("bidQuestion").textContent = S.cur.question;
+  const g = $("bidTeams"); g.innerHTML = "";
+  S.teams.forEach((nm,i) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (S.cur.bidder===i ? " sel" : "");
+    b.textContent = nm;
+    b.onclick = () => { S.cur.bidder = i; click(); renderBid(); };
+    g.appendChild(b);
+  });
+  $("claimVal").textContent = fa(S.cur.claim);
+  $("bidGo").disabled = S.cur.claim < 1;
+}
+document.querySelectorAll(".bidbtns button").forEach(b => {
+  b.onclick = () => {
+    S.cur.claim = Math.max(0, Math.min(99, S.cur.claim + Number(b.dataset.d)));
+    click(); renderBid();
+  };
+});
+
+$("bidGo").onclick = () => {
+  click();
+  S.said = 0; S.remain = S.time;
+  $("playCat").textContent = DATA[S.cur.cat].emoji + " " + DATA[S.cur.cat].name;
+  $("playPts").textContent = fa(S.cur.diff.pts) + " امتیاز";
+  $("playQuestion").textContent = S.cur.question;
+  $("playTeamLine").textContent = S.teams[S.cur.bidder] + " باید " + fa(S.cur.claim) + " تا بگه!";
+  $("claimCount").textContent = fa(S.cur.claim);
+  $("saidCount").textContent = fa(0);
+  updateTimerUI();
+  show("play");
+  clearInterval(S.timerId);
+  const endAt = Date.now() + S.time*1000;
+  S.timerId = setInterval(() => {
+    S.remain = Math.max(0, Math.ceil((endAt - Date.now())/1000));
+    updateTimerUI();
+    if (S.remain <= 5 && S.remain > 0) beep(880,.09,0);
+    if (S.remain <= 0){ clearInterval(S.timerId); finishRound(false, true); }
+  }, 200);
+};
+function updateTimerUI(){
+  $("timerNum").textContent = fa(S.remain);
+  $("timerNum").classList.toggle("low", S.remain <= 10);
+  const bar = $("timerBar");
+  bar.style.width = (S.time ? (S.remain/S.time*100) : 0) + "%";
+  bar.classList.toggle("low", S.remain <= 10);
+}
+$("saidBtn").onclick = () => {
+  S.said++; beep(990,.08,0);
+  $("saidCount").textContent = fa(S.said);
+  if (S.said >= S.cur.claim){ clearInterval(S.timerId); finishRound(true, false); }
+};
+$("failBtn").onclick = () => { clearInterval(S.timerId); finishRound(false, false); };
+
+function finishRound(success, timeout){
+  const bidder = S.cur.bidder, rival = 1-bidder, pts = S.cur.diff.pts;
+  if (success){
+    S.scores[bidder] += pts;
+    $("resEmoji").textContent = "🎉";
+    $("resTitle").textContent = "آفرین " + S.teams[bidder] + "!";
+    $("resSub").innerHTML = "ادعاشون رو ثابت کردن و <b>" + fa(pts) + " امتیاز</b> گرفتن.";
+    beep(784,.15,0); beep(988,.15,.15); beep(1175,.25,.3);
+  } else {
+    const half = Math.floor(pts/2);
+    S.scores[rival] += half;
+    $("resEmoji").textContent = "😅";
+    $("resTitle").textContent = (timeout ? "وقت تموم شد! " : "") + S.teams[bidder] + " نتونست!";
+    $("resSub").innerHTML = "فقط " + fa(S.said) + " تا از " + fa(S.cur.claim) + " تا رو گفتن.<br>نصف امتیاز یعنی <b>" + fa(half) + " امتیاز</b> دو دستی رفت به " + escapeHtml(S.teams[rival]) + "!";
+    beep(392,.2,0); beep(311,.3,.2);
+  }
+  $("resScores").innerHTML = scoreHTML();
+  $("nextBtn").textContent = S.round >= S.rounds ? "دیدن نتیجه نهایی 🏆" : "راند بعدی";
+  show("result");
+}
+$("nextBtn").onclick = () => {
+  click();
+  if (S.round >= S.rounds){ showFinal(); return; }
+  S.round++; S.picker = 1 - S.picker;
+  startRound();
+};
+function showFinal(){
+  const [a,b] = S.scores;
+  if (a === b){
+    $("finalTitle").textContent = "مساوی شد! 🤝";
+    $("finalSub").textContent = "هر دو تیم " + fa(a) + " امتیاز گرفتن. یه دست دیگه برای تعیین برنده؟";
+  } else {
+    const w = a > b ? 0 : 1;
+    $("finalTitle").textContent = "برنده: " + S.teams[w] + " 🎉";
+    $("finalSub").textContent = "با " + fa(S.scores[w]) + " امتیاز در برابر " + fa(S.scores[1-w]) + " امتیاز حریف. گنده‌گوی واقعی مشخص شد!";
+  }
+  $("finalScores").innerHTML = scoreHTML();
+  beep(784,.15,0); beep(988,.15,.15); beep(1175,.35,.3);
+  show("final");
+}
+show("settings");
+</script>
+</body>
+</html>
